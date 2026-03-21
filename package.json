@@ -1,0 +1,50 @@
+{
+  "name": "ton-agent-runtime-hackathon-mvp",
+  "version": "0.9.0",
+  "private": true,
+  "description": "Competition-grade TON Agent Infrastructure MVP with real AI planning, TON DNS/account queries, TON Connect/TON Pay preparation, and optional MCP bridge.",
+  "type": "module",
+  "main": "dist/cli/index.js",
+  "bin": {
+    "ton-agent-runtime": "dist/cli/index.js"
+  },
+  "scripts": {
+    "dev": "tsx src/cli/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/cli/index.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint:types": "tsc -p tsconfig.json --noEmit",
+    "scenario:live": "tsx src/cli/index.ts scenario live-address-balance",
+    "scenario:dns": "tsx src/cli/index.ts scenario live-dns-balance",
+    "scenario:pay": "tsx src/cli/index.ts scenario payment-prep"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "ton",
+    "ai",
+    "agents",
+    "telegram",
+    "ton-connect",
+    "ton-pay",
+    "mcp"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@tonconnect/sdk": "^3.0.8",
+    "cac": "^6.7.14",
+    "dotenv": "^16.4.5",
+    "eventemitter3": "^5.0.1",
+    "openai": "^5.12.2",
+    "pino": "^9.3.2",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.5"
+  }
+}
