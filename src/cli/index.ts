@@ -1,4 +1,3 @@
-import cac from "cac";
 import { loadConfig } from "../app/config.js";
 import { PlannerService } from "../core/planner/index.js";
 import { executePlan } from "../runtime/runtime.js";
@@ -6,6 +5,7 @@ import { formatResult } from "./format.js";
 import { getScenario, listScenarios } from "../scenarios/index.js";
 import { validatePlan } from "../core/validation.js";
 import type { RuntimeMode } from "../types/runtime.js";
+import { cac } from "cac";
 
 type RunOptions = {
   intent?: string;

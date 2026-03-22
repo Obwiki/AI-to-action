@@ -1,63 +1,105 @@
-# TON Agent Runtime — Hackathon MVP
+# TON Agent Runtime
 
-Infrastructure-first runtime for AI agents on TON.
+TON-native AI runtime for agent infrastructure.
 
-This repository is built for the **TON AI Agent Hackathon / Track 1 (Agent Infrastructure)** and is designed to show three things clearly:
+## What it does
 
-1. **Real AI planning**
-   Natural language intent is converted into a structured, typed TON execution plan through an LLM planner with a deterministic fallback parser.
+TON Agent Runtime converts natural-language intents into validated TON workflows.
 
-2. **Real TON ecosystem integration**
-   The runtime can perform **live TON DNS resolution**, **live account / balance reads**, **TON Connect transaction preparation**, **TON Pay payment request preparation**, and includes an **optional MCP bridge** for `@ton/mcp`.
+Flow:
 
-3. **Developer-ready primitives**
-   The project exposes reusable primitives for building Telegram-native or backend-native AI agents on TON:
-   - intent → plan
-   - validation / policy gates
-   - live TON reads
-   - transaction preparation
-   - payment requests
-   - event trace
-   - extensibility hooks
+`intent -> AI plan -> validation -> TON execution / payment preparation -> event trace`
 
-## Why this is not just a mock scaffold
+This project is built for **TON AI Agent Hackathon / Track 1: Agent Infrastructure**.
 
-The previous scaffold only simulated TON behavior.
-This version closes the two critical gaps:
+## Why it fits Track 1
 
-- **TON integration gap**
-  Live provider modules for TON DNS, account lookup, balance reads, payment request preparation, TON Connect transaction preparation, and MCP bridge wiring.
+This is infrastructure for builders, not just a single bot.
 
-- **AI gap**
-  A real `OpenAIPlanner` converts natural-language goals into typed action plans, then the runtime validates and executes those plans safely.
+It provides:
 
-## What the MVP demonstrates
+- AI planning for TON-native actions
+- TON DNS resolution
+- live TON account and balance reads
+- TON payment request preparation
+- TON transfer preparation
+- validation and policy checks
+- structured workflow execution
+- event trace for every step
+- optional MCP adapter path for `@ton/mcp`
 
-### Core flow
-`user intent -> LLM plan -> schema validation -> policy validation -> live TON reads / transaction preparation -> event trace`
+## What is already implemented
 
-### Supported action types
-- `resolve_dns`
-- `get_account`
-- `get_balance`
-- `prepare_transfer`
-- `prepare_payment_request`
-- `emit_event`
-- `score_risk`
+### AI layer
+- OpenAI planner converts user intent into a structured action plan
+- deterministic rule parser fallback exists, but the demo should show `source: "ai"`
 
-### Runtime modes
-- `mock`
-- `live-readonly`
-- `prepare`
-- `mcp`
+### TON layer
+- live TON DNS resolution
+- live account reads
+- live balance reads
+- TON Pay style payment request preparation
+- TON Connect style transfer preparation
+- optional MCP bridge support
 
-## Example intents
+### Runtime layer
+- action validation
+- policy validation
+- step dependencies
+- graceful skip logic
+- structured execution events
 
+## Main demo commands
+
+### 1. AI + TON DNS
 ```bash
 npm run dev -- run --intent "Resolve foundation.ton and get its TON balance"
-npm run dev -- run --intent "Prepare a transfer of 1.5 TON to foundation.ton with memo Hackathon demo"
-npm run dev -- run --intent "Create a TON payment request for 2 TON to EQ... with memo Subscription"
 ```
+
+### 2. AI + payment flow
+```bash
+npm run dev -- run --intent "Prepare a TON payment request for 1 TON to EQDXZ2c5LnA12Eum-DlguTmfYkMOvNeFCh4rBD0tgmwjcFI-"
+```
+
+### 3. Live TON balance
+```bash
+npm run dev -- scenario live-address-balance
+```
+
+## What judges should see
+
+### Demo 1 — AI + TON DNS
+Expected highlights:
+- `source: "ai"`
+- `type: "resolve_dns"`
+- `status: "unresolved_wallet"`
+- `exists: true`
+- dependent steps are safely skipped
+
+This proves:
+- AI generates the workflow
+- TON DNS is handled correctly
+- the runtime understands TON-specific edge cases
+
+### Demo 2 — AI + payment request
+Expected highlights:
+- `source: "ai"`
+- `type: "prepare_payment_request"`
+- output contains `mode: "ton-pay"`
+- output contains a `ton://transfer/...` URL
+
+This proves:
+- AI creates TON payment workflows
+- the runtime exposes reusable payment primitives
+
+### Demo 3 — live TON read
+Expected highlights:
+- `provider: "toncenter"`
+- real `ton` balance value in output
+
+This proves:
+- the runtime is not mock-only
+- TON integration is live
 
 ## Quick start
 
@@ -65,27 +107,27 @@ npm run dev -- run --intent "Create a TON payment request for 2 TON to EQ... wit
 cp .env.example .env
 npm install
 npm run build
-npm run dev -- scenario live-dns-balance
 ```
 
-If you want real AI planning:
+Then run:
 
 ```bash
 npm run dev -- run --intent "Resolve foundation.ton and get its TON balance"
+npm run dev -- run --intent "Prepare a TON payment request for 1 TON to EQDXZ2c5LnA12Eum-DlguTmfYkMOvNeFCh4rBD0tgmwjcFI-"
+npm run dev -- scenario live-address-balance
 ```
 
-If `OPENAI_API_KEY` is absent or the call fails, the runtime falls back to the deterministic rule parser.
+## MCP
 
-## MCP support
+Optional MCP path is supported.
 
-This repository includes an **optional MCP bridge** for `@ton/mcp`.
-You can run MCP separately:
+Run MCP separately:
 
 ```bash
 npx @ton/mcp@alpha --http 3000
 ```
 
-Then set:
+Then configure:
 
 ```env
 ENABLE_MCP=true
@@ -93,77 +135,22 @@ TON_MCP_MODE=http
 TON_MCP_HTTP_URL=http://localhost:3000/mcp
 ```
 
-And execute in `mcp` mode:
+## Core idea
 
-```bash
-npm run dev -- run --intent "Resolve foundation.ton and get its TON balance" --mode mcp
-```
+This project is not a generic chatbot.
 
-> The MCP adapter is intentionally isolated behind an adapter boundary because `@ton/mcp` is alpha and may change.
+It is a TON-native execution runtime for AI agents:
+- AI builds the plan
+- runtime validates the plan
+- TON layer executes or prepares TON-native actions safely
 
-## TON Connect / TON Pay
+## Positioning
 
-The project prepares:
-- TON Connect payloads for wallet approval flows
-- TON Pay payment request URLs and metadata
+Best submission category: **Track 1 — Agent Infrastructure**
 
-These are the right artifacts for a hackathon MVP because they preserve wallet safety and allow approval to happen in a proper wallet layer instead of hidden server signing.
-
-## Repository structure
-
-```txt
-contracts/
-  AgentRegistry.tact
-public/
-  tonconnect-manifest.json
-src/
-  core/
-  providers/
-  runtime/
-  scenarios/
-  ton/
-  types/
-tests/
-```
-
-## Demo scenarios
-
-### 1. Live DNS + balance
-```bash
-npm run dev -- scenario live-dns-balance
-```
-
-### 2. Payment preparation
-```bash
-npm run dev -- scenario payment-prep
-```
-
-### 3. MCP bridge flow
-```bash
-npm run dev -- scenario mcp-balance --mode mcp
-```
-
-## Why this fits Track 1
-
-This is **agent infrastructure**, not a single bot product:
-- wallet-integrated execution preparation
-- payment primitives
-- TON-native action planner
-- agent-safe policy layer
-- optional MCP integration
-- reusable runtime for Telegram or backend agents
-
-## Production notes
-
-This is a hackathon-ready MVP, not a custody system.
-It intentionally favors:
-- explicit wallet approval
-- readonly live TON queries
-- prepared transaction objects instead of silent signing
-- adapter boundaries for future TON / MCP changes
-
-
-## Recommended live demos
-
-- `npm run dev -- scenario live-address-balance` — stable live balance query for a known mainnet address.
-- `npm run dev -- scenario live-dns-balance` — TON DNS resolution demo that gracefully reports when a domain exists but has no wallet record.
+Why:
+- developer tooling
+- TON primitives
+- payment flows
+- reusable execution layer
+- optional MCP compatibility
